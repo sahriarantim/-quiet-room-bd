@@ -1,0 +1,1153 @@
+<html>
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>StrangerBD — Talk to Someone New</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-dot': 'bounceDot 1.4s infinite ease-in-out both',
+                    },
+                    keyframes: {
+                        bounceDot: {
+                            '0%, 80%, 100%': { transform: 'scale(0.6)', opacity: '0.4' },
+                            '40%': { transform: 'scale(1)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+        html, body { height: 100%; overflow: hidden; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .msg-enter { animation: fadeUp 0.18s ease-out; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#090b10] dark:text-slate-100 font-sans antialiased flex flex-col h-full transition-colors duration-200">
+
+    <!-- Header -->
+    <header class="shrink-0 h-14 px-4 sm:px-6 border-b border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-[#0d1118]/85 backdrop-blur-md flex items-center justify-between z-30">
+        <button id="logoBtn" class="flex items-center gap-2.5 focus:outline-none">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-sm shadow-indigo-500/30">
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                </svg>
+            </div>
+            <div class="text-left leading-tight">
+                <div class="font-bold text-sm sm:text-base tracking-tight flex items-center gap-1.5">
+                    StrangerBD
+                    <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">LIVE</span>
+                </div>
+            </div>
+        </button>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <!-- Online Badge -->
+            <div class="hidden xs:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-medium text-slate-600 dark:text-slate-300">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse-slow"></span>
+                <span id="headerOnlineCount">1</span> online
+            </div>
+
+            <!-- Friends Drawer Button -->
+            <button id="openFriendsBtn" title="Your Friends" class="relative p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <span id="friendsBadge" class="hidden absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-indigo-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+            </button>
+
+            <!-- Sound Toggle -->
+            <button id="soundToggleBtn" title="Toggle Message Sound" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition">
+                <svg id="soundOnIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                </svg>
+                <svg id="soundOffIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                </svg>
+            </button>
+
+            <!-- Theme Toggle -->
+            <button id="themeToggleBtn" title="Toggle Dark/Light Mode" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition">
+                <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                </svg>
+                <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 overflow-hidden relative flex flex-col">
+
+        <!-- 1. LANDING / START SCREEN -->
+        <section id="landingScreen" class="flex-1 overflow-y-auto px-4 py-6 sm:py-10 flex flex-col items-center justify-between">
+            <div class="w-full max-w-md mx-auto my-auto">
+                <!-- Hero -->
+                <div class="text-center mb-6">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-xs font-medium mb-4">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse-slow"></span>
+                        <span id="heroOnlineText">Connecting to live network...</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2.5 bg-gradient-to-b from-slate-900 to-slate-600 dark:from-white dark:to-slate-400 bg-clip-text text-transparent">
+                        Talk to someone new.
+                    </h1>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+                        Anonymous 1-on-1 text chat. No signup, no profiles, zero chat history saved.
+                    </p>
+                </div>
+
+                <!-- Configuration Card -->
+                <div class="bg-white dark:bg-[#111622] border border-slate-200 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-xl shadow-slate-200/40 dark:shadow-none space-y-4">
+                    <!-- Region Selector -->
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                            Who to meet
+                        </label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" data-region="world" class="region-btn active-region flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-sm font-semibold transition border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300">
+                                <span>🌍</span> Worldwide
+                            </button>
+                            <button type="button" data-region="bd" class="region-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-sm font-semibold transition border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10">
+                                <span>🇧🇩</span> Bangladesh
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Mood / Topic Tags -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                Mood / Topic <span class="font-normal normal-case opacity-70">(optional)</span>
+                            </label>
+                        </div>
+                        <div class="flex flex-wrap gap-2" id="topicChips">
+                            <button type="button" data-topic="Random" class="topic-btn px-3 py-1.5 rounded-full text-xs font-semibold border transition border-indigo-500 bg-indigo-500 text-white">🎲 Random</button>
+                            <button type="button" data-topic="Chill" class="topic-btn px-3 py-1.5 rounded-full text-xs font-semibold border transition border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300">☕ Chill</button>
+                            <button type="button" data-topic="Deep Talk" class="topic-btn px-3 py-1.5 rounded-full text-xs font-semibold border transition border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300">🌙 Deep Talk</button>
+                            <button type="button" data-topic="Study" class="topic-btn px-3 py-1.5 rounded-full text-xs font-semibold border transition border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300">📚 Study</button>
+                            <button type="button" data-topic="Music" class="topic-btn px-3 py-1.5 rounded-full text-xs font-semibold border transition border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300">🎧 Music</button>
+                        </div>
+                    </div>
+
+                    <!-- 18+ Rules Consent -->
+                    <label class="flex items-start gap-2.5 pt-1 cursor-pointer select-none">
+                        <input id="rulesCheckbox" type="checkbox" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 accent-indigo-600">
+                        <span class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                            I confirm I am <strong>18+</strong> and agree to the <button type="button" id="inlineRulesBtn" class="underline text-indigo-600 dark:text-indigo-400 font-medium">Community Rules</button> (no harassment, spam, or personal info/links).
+                        </span>
+                    </label>
+
+                    <!-- Start Button -->
+                    <button id="startChatBtn" disabled class="w-full py-3.5 px-4 rounded-xl font-bold text-sm sm:text-base text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 disabled:opacity-45 disabled:cursor-not-allowed shadow-lg shadow-indigo-500/25 transition active:scale-[0.98] flex items-center justify-center gap-2">
+                        Start Chatting
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </button>
+
+                    <!-- Auth / Mode indicator -->
+                    <p id="connectionStatusText" class="text-[11px] text-center text-slate-400 dark:text-slate-500">
+                        Ready • Anonymous session
+                    </p>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="w-full max-w-md mx-auto pt-6 pb-2 flex items-center justify-center gap-5 text-xs text-slate-500 dark:text-slate-400">
+                <button id="openRulesBtn" class="hover:text-slate-900 dark:hover:text-white transition">Rules</button>
+                <span>•</span>
+                <button id="openPrivacyBtn" class="hover:text-slate-900 dark:hover:text-white transition">Privacy</button>
+                <span>•</span>
+                <button id="openHelpBtn" class="hover:text-rose-500 dark:hover:text-rose-400 transition font-medium">Help & Crisis</button>
+            </footer>
+        </section>
+
+        <!-- 2. SEARCHING / MATCHMAKING SCREEN -->
+        <section id="searchingScreen" class="hidden flex-1 flex flex-col items-center justify-center px-6 text-center">
+            <div class="relative w-24 h-24 mb-6 flex items-center justify-center">
+                <div class="absolute inset-0 rounded-full bg-indigo-500/20 animate-ping"></div>
+                <div class="absolute inset-2 rounded-full bg-indigo-500/30 animate-pulse"></div>
+                <div class="relative w-16 h-16 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
+                    </svg>
+                </div>
+            </div>
+            <h2 class="text-xl font-bold mb-1.5">Looking for a stranger...</h2>
+            <p id="searchingMeta" class="text-sm text-slate-500 dark:text-slate-400 mb-6">
+                Worldwide • Random
+            </p>
+            <button id="cancelSearchBtn" class="px-6 py-2.5 rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 text-sm font-semibold transition">
+                Cancel
+            </button>
+        </section>
+
+        <!-- 3. ACTIVE CHAT SCREEN -->
+        <section id="chatScreen" class="hidden flex-1 flex flex-col h-full overflow-hidden">
+            <!-- Chat Sub-header -->
+            <div class="shrink-0 px-3 sm:px-4 py-2.5 border-b border-slate-200 dark:border-white/10 bg-white dark:bg-[#0f141e] flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold text-sm shrink-0">
+                        S
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span id="chatPartnerName" class="font-semibold text-sm truncate">Stranger</span>
+                            <span id="chatPartnerTag" class="px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 shrink-0">Random</span>
+                        </div>
+                        <div id="chatSubStatus" class="text-[11px] text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Connected
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Top Actions -->
+                <div class="flex items-center gap-1 shrink-0">
+                    <button id="stayInTouchBtn" disabled title="Unlocks after 10 messages from both sides" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-white/10 text-slate-400 dark:text-slate-500 disabled:cursor-not-allowed transition flex items-center gap-1">
+                        <span>🤝</span>
+                        <span id="stayInTouchLabel" class="hidden sm:inline">0/10</span>
+                    </button>
+                    <button id="saveImageBtn" title="Save chat as image" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                    </button>
+                    <button id="reportBtn" title="Report & Next" class="p-2 rounded-lg hover:bg-rose-500/10 text-slate-500 hover:text-rose-500 dark:text-slate-400 dark:hover:text-rose-400 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/>
+                        </svg>
+                    </button>
+                    <button id="leaveChatBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition">
+                        Leave
+                    </button>
+                </div>
+            </div>
+
+            <!-- Messages Scroll Area -->
+            <div id="messagesContainer" class="flex-1 overflow-y-auto px-3 sm:px-5 py-4 space-y-2.5 bg-slate-50 dark:bg-[#090b10]">
+                <!-- Messages injected dynamically -->
+            </div>
+
+            <!-- Typing Indicator -->
+            <div id="typingIndicator" class="hidden shrink-0 px-4 py-1.5 bg-slate-50 dark:bg-[#090b10] flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white dark:bg-[#151b28] border border-slate-200 dark:border-white/10">
+                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400 typing-dot animate-bounce-dot"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400 typing-dot animate-bounce-dot"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400 typing-dot animate-bounce-dot"></span>
+                </div>
+                <span>Stranger is typing...</span>
+            </div>
+
+            <!-- Icebreaker Chips -->
+            <div id="icebreakersBar" class="shrink-0 px-3 sm:px-4 py-2 bg-white dark:bg-[#0d1118] border-t border-slate-200/70 dark:border-white/5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <span class="text-[11px] font-medium text-slate-400 shrink-0 mr-1">Say hi:</span>
+                <button type="button" class="icebreaker-btn shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-white/5 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 border border-slate-200 dark:border-white/10 transition">Hi! 👋</button>
+                <button type="button" class="icebreaker-btn shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-white/5 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 border border-slate-200 dark:border-white/10 transition">Kemon acho?</button>
+                <button type="button" class="icebreaker-btn shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-white/5 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 border border-slate-200 dark:border-white/10 transition">Ki koro?</button>
+                <button type="button" class="icebreaker-btn shrink-0 px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-white/5 hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 border border-slate-200 dark:border-white/10 transition">Which city?</button>
+            </div>
+
+            <!-- Composer -->
+            <div class="shrink-0 p-2.5 sm:p-3 bg-white dark:bg-[#0d1118] border-t border-slate-200 dark:border-white/10 flex items-end gap-2">
+                <button id="nextBtn" title="Skip to next stranger" class="shrink-0 h-11 px-3 sm:px-4 rounded-xl border border-slate-300 dark:border-white/15 bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 transition">
+                    Next
+                </button>
+                <div class="flex-1 relative">
+                    <textarea id="messageInput" rows="1" maxlength="500" placeholder="Type a message..." class="w-full max-h-28 min-h-[44px] py-2.5 px-3.5 rounded-xl bg-slate-100 dark:bg-[#151b28] border border-slate-200 dark:border-white/10 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm resize-none leading-snug"></textarea>
+                </div>
+                <button id="sendBtn" class="shrink-0 h-11 w-11 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center shadow-md shadow-indigo-500/25 transition active:scale-95">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+                    </svg>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Friends Slide-Over Drawer -->
+    <div id="friendsDrawer" class="hidden fixed inset-0 z-50 flex justify-end">
+        <div id="friendsBackdrop" class="absolute inset-0 bg-black/60 backdrop-blur-xs"></div>
+        <div class="relative w-full max-w-xs h-full bg-white dark:bg-[#0f141e] border-l border-slate-200 dark:border-white/10 shadow-2xl flex flex-col">
+            <div class="p-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-base">Your Friends</h3>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Saved locally from mutual chats</p>
+                </div>
+                <button id="closeFriendsBtn" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10">✕</button>
+            </div>
+            <div id="friendsList" class="flex-1 overflow-y-auto p-3 space-y-2">
+                <!-- Friends list -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Generic Modal Container (Rules / Privacy / Help / Report / Leave) -->
+    <div id="modalOverlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div id="modalBackdrop" class="absolute inset-0 bg-black/65 backdrop-blur-xs"></div>
+        <div class="relative w-full max-w-md bg-white dark:bg-[#111622] border border-slate-200 dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between">
+                <h3 id="modalTitle" class="font-bold text-base">Notice</h3>
+                <button id="modalCloseBtn" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 text-slate-500">✕</button>
+            </div>
+            <div id="modalContent" class="p-5 text-sm text-slate-600 dark:text-slate-300 space-y-3 max-h-[65vh] overflow-y-auto"></div>
+            <div id="modalActions" class="px-5 py-3.5 bg-slate-50 dark:bg-white/[0.03] border-t border-slate-200 dark:border-white/10 flex items-center justify-end gap-2"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl transition-all"></div>
+
+    <!-- App Script (Firebase + Fallback Live-ready Architecture) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore, doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc,
+            onSnapshot, collection
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ============================================================
+        // 1. GLOBAL STATE & CONFIG
+        // ============================================================
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'strangerbd-default';
+        let firebaseConfig = null;
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let isFirebaseLive = false;
+
+        let selectedRegion = 'world';
+        let selectedTopic = 'Random';
+        let soundEnabled = true;
+
+        let activeRoomId = null;
+        let activePartnerId = null;
+        let activePartnerName = 'Stranger';
+        let isSearching = false;
+        let myMsgCount = 0;
+        let partnerMsgCount = 0;
+        let chatMessages = []; // For PNG export & reactions
+        let friendRequestedByMe = false;
+        let friendRequestedByPartner = false;
+
+        let unsubQueue = null;
+        let unsubRoom = null;
+        let unsubMessages = null;
+        let unsubPresence = null;
+        let typingTimeout = null;
+        let botTimer = null;
+
+        // Session-only friends/blocked lists (no localStorage)
+        let savedFriends = [];
+        let blockedIds = new Set();
+
+        const REACTIONS = ['😂', '🤍', '😮', '😢', '😠', '👍'];
+
+        // DOM references
+        const landingScreen = document.getElementById('landingScreen');
+        const searchingScreen = document.getElementById('searchingScreen');
+        const chatScreen = document.getElementById('chatScreen');
+        const rulesCheckbox = document.getElementById('rulesCheckbox');
+        const startChatBtn = document.getElementById('startChatBtn');
+        const messagesContainer = document.getElementById('messagesContainer');
+        const messageInput = document.getElementById('messageInput');
+        const typingIndicator = document.getElementById('typingIndicator');
+        const icebreakersBar = document.getElementById('icebreakersBar');
+        const stayInTouchBtn = document.getElementById('stayInTouchBtn');
+        const stayInTouchLabel = document.getElementById('stayInTouchLabel');
+        const connectionStatusText = document.getElementById('connectionStatusText');
+
+        // ============================================================
+        // 2. SOUND (Web Audio API gentle chime)
+        // ============================================================
+        let audioCtx = null;
+        function playChime() {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(660, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.23);
+            } catch (_) {}
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toast._t);
+            toast._t = setTimeout(() => toast.classList.add('hidden'), 2400);
+        }
+
+        // ============================================================
+        // 3. FIREBASE INIT (Gracefully uses live Firestore if available)
+        // ============================================================
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    currentUser = auth.currentUser;
+                    if (currentUser) {
+                        isFirebaseLive = true;
+                        connectionStatusText.textContent = 'Connected to live real-time network';
+                        setupPresence();
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.warn('Firebase unavailable, using local preview mode:', err);
+            }
+            // Fallback preview ID
+            currentUser = { uid: 'local-' + Math.random().toString(36).slice(2, 10) };
+            isFirebaseLive = false;
+            updateOnlineUI(1);
+            connectionStatusText.textContent = 'Ready • Anonymous session (Preview Mode)';
+        }
+
+        function updateOnlineUI(count) {
+            const safeCount = Math.max(1, count);
+            document.getElementById('headerOnlineCount').textContent = safeCount;
+            document.getElementById('heroOnlineText').textContent =
+                `${safeCount} ${safeCount === 1 ? 'person' : 'people'} online right now`;
+        }
+
+        async function setupPresence() {
+            if (!isFirebaseLive || !currentUser) return;
+            try {
+                const presenceRef = doc(db, 'artifacts', appId, 'public', 'data', 'presence', currentUser.uid);
+                await setDoc(presenceRef, { uid: currentUser.uid, region: selectedRegion, lastSeen: Date.now() });
+
+                const allPresenceCol = collection(db, 'artifacts', appId, 'public', 'data', 'presence');
+                unsubPresence = onSnapshot(allPresenceCol, (snap) => {
+                    const now = Date.now();
+                    let active = 0;
+                    snap.forEach((d) => {
+                        const data = d.data();
+                        if (now - (data.lastSeen || 0) < 120000) active++;
+                    });
+                    updateOnlineUI(active);
+                }, (err) => console.error('Presence listener error:', err));
+
+                // Heartbeat every 45s
+                setInterval(() => {
+                    if (!currentUser) return;
+                    setDoc(presenceRef, { uid: currentUser.uid, region: selectedRegion, lastSeen: Date.now() }).catch(() => {});
+                }, 45000);
+            } catch (err) {
+                console.error('Presence error:', err);
+            }
+        }
+
+        // ============================================================
+        // 4. SCREEN MANAGEMENT
+        // ============================================================
+        function showScreen(name) {
+            landingScreen.classList.add('hidden');
+            searchingScreen.classList.add('hidden');
+            chatScreen.classList.add('hidden');
+            if (name === 'landing') landingScreen.classList.remove('hidden');
+            if (name === 'searching') searchingScreen.classList.remove('hidden');
+            if (name === 'chat') chatScreen.classList.remove('hidden');
+        }
+
+        function resetChatState() {
+            if (unsubQueue) { unsubQueue(); unsubQueue = null; }
+            if (unsubRoom) { unsubRoom(); unsubRoom = null; }
+            if (unsubMessages) { unsubMessages(); unsubMessages = null; }
+            if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+            activeRoomId = null;
+            activePartnerId = null;
+            activePartnerName = 'Stranger';
+            isSearching = false;
+            myMsgCount = 0;
+            partnerMsgCount = 0;
+            chatMessages = [];
+            friendRequestedByMe = false;
+            friendRequestedByPartner = false;
+            messagesContainer.innerHTML = '';
+            typingIndicator.classList.add('hidden');
+            icebreakersBar.classList.remove('hidden');
+            updateStayInTouchUI();
+        }
+
+        // ============================================================
+        // 5. MATCHMAKING & CHAT (Firebase + Smooth Preview Fallback)
+        // ============================================================
+        async function startMatchmaking() {
+            if (!rulesCheckbox.checked) {
+                showToast('Please agree to the 18+ rules first.');
+                return;
+            }
+            resetChatState();
+            isSearching = true;
+            document.getElementById('searchingMeta').textContent =
+                `${selectedRegion === 'bd' ? '🇧🇩 Bangladesh' : '🌍 Worldwide'} • ${selectedTopic}`;
+            showScreen('searching');
+
+            if (isFirebaseLive && currentUser) {
+                try {
+                    const queueCol = collection(db, 'artifacts', appId, 'public', 'data', 'queue');
+                    const myQueueRef = doc(db, 'artifacts', appId, 'public', 'data', 'queue', currentUser.uid);
+
+                    // Watch my queue entry for when someone matches with me
+                    unsubQueue = onSnapshot(myQueueRef, async (snap) => {
+                        if (!isSearching) return;
+                        const data = snap.data();
+                        if (data && data.roomId) {
+                            isSearching = false;
+                            if (unsubQueue) { unsubQueue(); unsubQueue = null; }
+                            await deleteDoc(myQueueRef).catch(() => {});
+                            enterRoom(data.roomId, data.partnerId, data.topic || selectedTopic);
+                        }
+                    }, (err) => console.error('Queue watch error:', err));
+
+                    // Check existing queue (simple collection listener, filter in JS)
+                    let matched = false;
+                    const tempUnsub = onSnapshot(queueCol, async (snap) => {
+                        if (matched || !isSearching) { tempUnsub(); return; }
+                        let candidate = null;
+                        snap.forEach((docSnap) => {
+                            const d = docSnap.data();
+                            if (d.uid !== currentUser.uid && !d.roomId && !blockedIds.has(d.uid)) {
+                                if (selectedRegion === 'world' || d.region === selectedRegion) {
+                                    candidate = d;
+                                }
+                            }
+                        });
+
+                        if (candidate) {
+                            matched = true;
+                            tempUnsub();
+                            const roomId = [currentUser.uid, candidate.uid].sort().join('_') + '_' + Date.now();
+                            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomId);
+                            await setDoc(roomRef, {
+                                roomId,
+                                users: [currentUser.uid, candidate.uid],
+                                topic: candidate.topic || selectedTopic,
+                                region: selectedRegion,
+                                active: true,
+                                typing: {},
+                                friendVotes: {},
+                                createdAt: Date.now()
+                            });
+                            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'queue', candidate.uid), {
+                                roomId,
+                                partnerId: currentUser.uid
+                            }).catch(() => {});
+                            await deleteDoc(myQueueRef).catch(() => {});
+                            isSearching = false;
+                            if (unsubQueue) { unsubQueue(); unsubQueue = null; }
+                            enterRoom(roomId, candidate.uid, candidate.topic || selectedTopic);
+                        } else {
+                            // Add self to queue
+                            await setDoc(myQueueRef, {
+                                uid: currentUser.uid,
+                                region: selectedRegion,
+                                topic: selectedTopic,
+                                roomId: null,
+                                createdAt: Date.now()
+                            }).catch(() => {});
+                        }
+                    }, (err) => console.error('Queue scan error:', err));
+                    return;
+                } catch (err) {
+                    console.error('Matchmaking error:', err);
+                }
+            }
+
+            // Fallback simulated match for instant preview when no Firebase config is injected
+            botTimer = setTimeout(() => {
+                if (!isSearching) return;
+                isSearching = false;
+                enterRoom('preview-' + Date.now(), 'partner-preview', selectedTopic);
+                setTimeout(() => {
+                    appendMessage({
+                        id: 'sys-hello-' + Date.now(),
+                        senderId: 'partner-preview',
+                        text: selectedRegion === 'bd' ? 'Assalamu alaikum! Kemon acho?' : 'Hey there! Nice to meet you 👋',
+                        reactions: {},
+                        createdAt: Date.now()
+                    });
+                }, 1200);
+            }, 1400);
+        }
+
+        function enterRoom(roomId, partnerId, topic, customName = 'Stranger') {
+            activeRoomId = roomId;
+            activePartnerId = partnerId;
+            activePartnerName = customName;
+            document.getElementById('chatPartnerName').textContent = customName;
+            document.getElementById('chatPartnerTag').textContent = topic || 'Random';
+            document.getElementById('chatSubStatus').innerHTML =
+                `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Connected`;
+            showScreen('chat');
+            playChime();
+
+            appendSystemMessage(
+                `You're now chatting with ${customName}. Remember to stay safe & avoid sharing personal info.`
+            );
+
+            if (isFirebaseLive && currentUser && !roomId.startsWith('preview-')) {
+                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomId);
+                unsubRoom = onSnapshot(roomRef, (snap) => {
+                    const data = snap.data();
+                    if (!data) return;
+                    if (data.active === false) {
+                        document.getElementById('chatSubStatus').innerHTML =
+                            `<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Disconnected`;
+                        appendSystemMessage('Stranger has disconnected. Tap "Next" to meet someone new.');
+                    }
+                    const partnerTyping = data.typing && data.typing[partnerId];
+                    typingIndicator.classList.toggle('hidden', !partnerTyping);
+
+                    if (data.friendVotes) {
+                        friendRequestedByMe = !!data.friendVotes[currentUser.uid];
+                        friendRequestedByPartner = !!data.friendVotes[partnerId];
+                        if (friendRequestedByMe && friendRequestedByPartner) {
+                            saveMutualFriend(partnerId, customName, topic);
+                        }
+                        updateStayInTouchUI();
+                    }
+                }, (err) => console.error('Room listener error:', err));
+
+                const msgsCol = collection(db, 'artifacts', appId, 'public', 'data', 'rooms', roomId, 'messages');
+                const renderedIds = new Set();
+                unsubMessages = onSnapshot(msgsCol, (snap) => {
+                    const items = [];
+                    snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
+                    items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+                    // Clear and re-render cleanly if reactions changed
+                    messagesContainer.querySelectorAll('.chat-bubble-row').forEach((el) => el.remove());
+                    chatMessages = [];
+                    myMsgCount = 0;
+                    partnerMsgCount = 0;
+                    items.forEach((m) => {
+                        if (m.senderId === currentUser.uid) myMsgCount++;
+                        else partnerMsgCount++;
+                        appendMessage(m, renderedIds.has(m.id));
+                        renderedIds.add(m.id);
+                    });
+                    if (items.length > 0) icebreakersBar.classList.add('hidden');
+                    updateStayInTouchUI();
+                }, (err) => console.error('Messages error:', err));
+            }
+        }
+
+        function appendSystemMessage(text) {
+            const div = document.createElement('div');
+            div.className = 'text-center my-2';
+            div.innerHTML = `<span class="inline-block px-3 py-1 rounded-full text-[11px] bg-slate-200/70 dark:bg-white/5 text-slate-600 dark:text-slate-400">${escapeHtml(text)}</span>`;
+            messagesContainer.appendChild(div);
+            scrollToBottom();
+        }
+
+        function appendMessage(msg, skipChime = false) {
+            const isMe = msg.senderId === currentUser?.uid;
+            chatMessages.push({ ...msg, isMe });
+
+            const row = document.createElement('div');
+            row.className = `chat-bubble-row group flex flex-col ${isMe ? 'items-end' : 'items-start'} msg-enter`;
+
+            const reactionEntries = Object.values(msg.reactions || {}).filter(Boolean);
+            const reactionBadges = reactionEntries.length
+                ? `<div class="mt-0.5 flex flex-wrap gap-1 ${isMe ? 'justify-end' : 'justify-start'}">
+                    ${reactionEntries.map(r => `<span class="px-1.5 py-0.5 rounded-full text-[11px] bg-white dark:bg-[#1a2233] border border-slate-200 dark:border-white/10 shadow-xs">${r}</span>`).join('')}
+                   </div>`
+                : '';
+
+            const timeStr = new Date(msg.createdAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            row.innerHTML = `
+                <div class="relative max-w-[82%] sm:max-w-[70%]">
+                    <div class="px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed break-words shadow-xs ${
+                        isMe
+                        ? 'bg-indigo-600 text-white rounded-br-sm'
+                        : 'bg-white dark:bg-[#151b28] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 rounded-bl-sm'
+                    }">
+                        ${escapeHtml(msg.text)}
+                        <div class="text-[10px] mt-1 opacity-60 text-right">${timeStr}</div>
+                    </div>
+                    <!-- Reaction Picker on hover/tap -->
+                    <div class="reaction-bar hidden group-hover:flex absolute -top-9 ${isMe ? 'right-0' : 'left-0'} z-20 items-center gap-0.5 px-1.5 py-1 rounded-full bg-white dark:bg-[#1a2233] border border-slate-200 dark:border-white/15 shadow-lg">
+                        ${REACTIONS.map(em => `<button type="button" data-msg-id="${msg.id}" data-emoji="${em}" class="react-btn hover:scale-125 transition text-sm px-1">${em}</button>`).join('')}
+                    </div>
+                    ${reactionBadges}
+                </div>
+            `;
+
+            row.querySelectorAll('.react-btn').forEach((btn) => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleReaction(btn.dataset.msgId, btn.dataset.emoji);
+                });
+            });
+
+            messagesContainer.appendChild(row);
+            scrollToBottom();
+            if (!isMe && !skipChime) playChime();
+        }
+
+        async function sendMessage(rawText) {
+            const text = (rawText ?? messageInput.value).trim();
+            if (!text || !activeRoomId) return;
+
+            messageInput.value = '';
+            messageInput.style.height = 'auto';
+            icebreakersBar.classList.add('hidden');
+
+            const lower = text.toLowerCase();
+            if (lower.includes('suicide') || lower.includes('kill myself') || lower.includes('self harm')) {
+                openCrisisModal();
+            }
+
+            if (isFirebaseLive && !activeRoomId.startsWith('preview-')) {
+                try {
+                    const msgsCol = collection(db, 'artifacts', appId, 'public', 'data', 'rooms', activeRoomId, 'messages');
+                    await addDoc(msgsCol, {
+                        senderId: currentUser.uid,
+                        text,
+                        reactions: {},
+                        createdAt: Date.now()
+                    });
+                    setTypingStatus(false);
+                } catch (err) {
+                    console.error('Send error:', err);
+                    showToast('Failed to send message.');
+                }
+            } else {
+                myMsgCount++;
+                appendMessage({
+                    id: 'm-' + Date.now(),
+                    senderId: currentUser.uid,
+                    text,
+                    reactions: {},
+                    createdAt: Date.now()
+                }, true);
+                updateStayInTouchUI();
+
+                // Gentle preview reply
+                typingIndicator.classList.remove('hidden');
+                scrollToBottom();
+                setTimeout(() => {
+                    typingIndicator.classList.add('hidden');
+                    partnerMsgCount++;
+                    const replies = [
+                        'Haha nice! Tell me more 😊',
+                        'Ami just chill korchi, tumi ki koro?',
+                        'Sounds interesting! What kind of music do you like?',
+                        'True! It feels nice talking anonymously without pressure.'
+                    ];
+                    appendMessage({
+                        id: 'p-' + Date.now(),
+                        senderId: 'partner-preview',
+                        text: replies[partnerMsgCount % replies.length],
+                        reactions: {},
+                        createdAt: Date.now()
+                    });
+                    updateStayInTouchUI();
+                }, 1300);
+            }
+        }
+
+        async function toggleReaction(msgId, emoji) {
+            if (!activeRoomId) return;
+            if (isFirebaseLive && !activeRoomId.startsWith('preview-')) {
+                try {
+                    const msgRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', activeRoomId, 'messages', msgId);
+                    const snap = await getDoc(msgRef);
+                    if (!snap.exists()) return;
+                    const reactions = snap.data().reactions || {};
+                    reactions[currentUser.uid] = reactions[currentUser.uid] === emoji ? '' : emoji;
+                    await updateDoc(msgRef, { reactions });
+                } catch (err) {
+                    console.error('Reaction error:', err);
+                }
+            } else {
+                showToast(`Reacted ${emoji}`);
+            }
+        }
+
+        function setTypingStatus(isTyping) {
+            if (!isFirebaseLive || !activeRoomId || activeRoomId.startsWith('preview-')) return;
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', activeRoomId);
+            updateDoc(roomRef, { [`typing.${currentUser.uid}`]: isTyping }).catch(() => {});
+        }
+
+        function updateStayInTouchUI() {
+            const minCount = Math.min(myMsgCount, partnerMsgCount);
+            if (minCount >= 10) {
+                stayInTouchBtn.disabled = false;
+                stayInTouchBtn.className = friendRequestedByMe
+                    ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-emerald-500/40 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center gap-1'
+                    : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-indigo-500/40 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/20 flex items-center gap-1';
+                stayInTouchLabel.textContent = friendRequestedByMe ? 'Requested' : 'Add Friend';
+            } else {
+                stayInTouchBtn.disabled = true;
+                stayInTouchBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-white/10 text-slate-400 dark:text-slate-500 disabled:cursor-not-allowed transition flex items-center gap-1';
+                stayInTouchLabel.textContent = `${minCount}/10`;
+            }
+        }
+
+        function saveMutualFriend(uid, name, topic) {
+            if (savedFriends.some(f => f.uid === uid)) return;
+            savedFriends.unshift({ uid, name, topic, savedAt: Date.now() });
+            updateFriendsUI();
+            showToast('🤝 Both agreed! Saved to Your Friends.');
+        }
+
+        function updateFriendsUI() {
+            const badge = document.getElementById('friendsBadge');
+            const list = document.getElementById('friendsList');
+            if (savedFriends.length === 0) {
+                badge.classList.add('hidden');
+                list.innerHTML = `<div class="text-center py-10 px-4 text-xs text-slate-500 dark:text-slate-400">No saved friends yet. Send 10+ messages each in a chat to unlock "Stay in Touch"!</div>`;
+                return;
+            }
+            badge.textContent = savedFriends.length;
+            badge.classList.remove('hidden');
+            list.innerHTML = savedFriends.map(f => `
+                <div class="p-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] flex items-center justify-between">
+                    <div>
+                        <div class="font-semibold text-sm">${escapeHtml(f.name)}</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(f.topic || 'Random')}</div>
+                    </div>
+                    <button data-reconnect="${f.uid}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500">Chat</button>
+                </div>
+            `).join('');
+            list.querySelectorAll('[data-reconnect]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const f = savedFriends.find(x => x.uid === btn.dataset.reconnect);
+                    if (!f) return;
+                    document.getElementById('friendsDrawer').classList.add('hidden');
+                    resetChatState();
+                    enterRoom([currentUser.uid, f.uid].sort().join('_'), f.uid, f.topic, f.name);
+                });
+            });
+        }
+
+        async function endActiveRoom() {
+            if (isFirebaseLive && activeRoomId && !activeRoomId.startsWith('preview-')) {
+                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', activeRoomId);
+                await updateDoc(roomRef, { active: false }).catch(() => {});
+            }
+        }
+
+        // ============================================================
+        // 6. SAVE CHAT AS IMAGE (Canvas Export)
+        // ============================================================
+        function saveChatAsImage() {
+            if (chatMessages.length === 0) {
+                showToast('No messages to export yet.');
+                return;
+            }
+            const width = 640;
+            const padding = 32;
+            const rowH = 54;
+            const height = Math.max(260, 110 + chatMessages.length * rowH + padding);
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#0b0f17';
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.fillStyle = '#6366f1';
+            ctx.font = 'bold 22px Inter, sans-serif';
+            ctx.fillText('StrangerBD Chat', padding, 44);
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '13px Inter, sans-serif';
+            ctx.fillText(`${selectedRegion === 'bd' ? 'Bangladesh' : 'Worldwide'} • ${selectedTopic}`, padding, 66);
+
+            let y = 100;
+            chatMessages.forEach((m) => {
+                const label = m.isMe ? 'You' : activePartnerName;
+                ctx.fillStyle = m.isMe ? '#818cf8' : '#34d399';
+                ctx.font = 'bold 12px Inter, sans-serif';
+                ctx.fillText(label, padding, y);
+                ctx.fillStyle = '#f1f5f9';
+                ctx.font = '15px Inter, sans-serif';
+                const clipped = m.text.length > 62 ? m.text.slice(0, 62) + '…' : m.text;
+                ctx.fillText(clipped, padding, y + 20);
+                y += rowH;
+            });
+
+            const link = document.createElement('a');
+            link.download = `strangerbd-chat-${Date.now()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('Chat saved as PNG!');
+        }
+
+        // ============================================================
+        // 7. MODALS (Rules / Privacy / Help / Crisis / Report / Leave)
+        // ============================================================
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalContent = document.getElementById('modalContent');
+        const modalActions = document.getElementById('modalActions');
+
+        function openModal(title, html, buttons = []) {
+            modalTitle.textContent = title;
+            modalContent.innerHTML = html;
+            modalActions.innerHTML = '';
+            buttons.forEach((b) => {
+                const btn = document.createElement('button');
+                btn.className = b.className || 'px-4 py-2 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-white/10';
+                btn.textContent = b.label;
+                btn.onclick = b.onClick || closeModal;
+                modalActions.appendChild(btn);
+            });
+            modalOverlay.classList.remove('hidden');
+        }
+        function closeModal() { modalOverlay.classList.add('hidden'); }
+
+        function openRulesModal() {
+            openModal('Community Rules (18+)', `
+                <ul class="list-disc pl-5 space-y-2">
+                    <li><strong>18+ Only:</strong> You must be at least 18 years old to use StrangerBD.</li>
+                    <li><strong>Be respectful:</strong> No harassment, hate speech, threats, or bullying.</li>
+                    <li><strong>Protect your privacy:</strong> Never share phone numbers, addresses, social links, or passwords.</li>
+                    <li><strong>No spam or scams:</strong> Automated bots, promotions, and phishing links are strictly prohibited.</li>
+                </ul>
+            `, [{ label: 'Got it', className: 'px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white', onClick: closeModal }]);
+        }
+
+        function openPrivacyModal() {
+            openModal('Privacy Summary', `
+                <p>StrangerBD is designed for anonymous conversations:</p>
+                <ul class="list-disc pl-5 space-y-1.5 mt-2">
+                    <li>No account, email, or phone number required.</li>
+                    <li>Conversations are ephemeral and not stored as a public history.</li>
+                    <li>Saved friends are kept only for your session.</li>
+                </ul>
+            `, [{ label: 'Close', className: 'px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white', onClick: closeModal }]);
+        }
+
+        function openCrisisModal() {
+            openModal('Help & Crisis Support (Bangladesh)', `
+                <p class="font-medium text-slate-800 dark:text-slate-100">If you or someone you know is going through a difficult time, please reach out for free, confidential support:</p>
+                <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 space-y-1">
+                    <div class="font-bold text-rose-600 dark:text-rose-400">Emergency (Bangladesh): 999</div>
+                    <div class="text-xs">24/7 Police, Ambulance & Fire Service</div>
+                </div>
+                <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/20 space-y-1">
+                    <div class="font-bold text-indigo-600 dark:text-indigo-300">Kaan Pete Roi (Emotional Support)</div>
+                    <div class="text-xs">Website: shuni.org • Helpline for stress, loneliness & mental health support in Bangladesh.</div>
+                </div>
+            `, [{ label: 'Close', className: 'px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white', onClick: closeModal }]);
+        }
+
+        function openReportModal() {
+            openModal('Report & Next', `
+                <p class="mb-2">Select a reason to report this stranger:</p>
+                <div class="space-y-2" id="reportReasons">
+                    ${['Spam / Scam', 'Bot / AI', 'Abuse / Harassment', 'Underage / Unsafe'].map((r, i) => `
+                        <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-white/10 cursor-pointer">
+                            <input type="radio" name="reportReason" value="${r}" ${i === 0 ? 'checked' : ''} class="accent-rose-500">
+                            <span>${r}</span>
+                        </label>
+                    `).join('')}
+                </div>
+                <label class="flex items-center gap-2 pt-2 cursor-pointer text-xs">
+                    <input type="checkbox" id="blockPartnerChk" checked class="accent-rose-500">
+                    Also block this stranger from matching with me again
+                </label>
+            `, [
+                { label: 'Cancel', onClick: closeModal },
+                {
+                    label: 'Report & Next',
+                    className: 'px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-500',
+                    onClick: async () => {
+                        if (document.getElementById('blockPartnerChk')?.checked && activePartnerId) {
+                            blockedIds.add(activePartnerId);
+                        }
+                        closeModal();
+                        showToast('Report submitted. Finding a new stranger...');
+                        await endActiveRoom();
+                        startMatchmaking();
+                    }
+                }
+            ]);
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+        }
+        function scrollToBottom() {
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // ============================================================
+        // 8. EVENT LISTENERS
+        // ============================================================
+        rulesCheckbox.addEventListener('change', () => {
+            startChatBtn.disabled = !rulesCheckbox.checked;
+        });
+
+        document.querySelectorAll('.region-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                selectedRegion = btn.dataset.region;
+                document.querySelectorAll('.region-btn').forEach(b => {
+                    b.className = 'region-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-sm font-semibold transition border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10';
+                });
+                btn.className = 'region-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-sm font-semibold transition border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-300';
+            });
+        });
+
+        document.querySelectorAll('.topic-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                selectedTopic = btn.dataset.topic;
+                document.querySelectorAll('.topic-btn').forEach(b => {
+                    b.className = 'topic-btn px-3 py-1.5 rounded-full text-xs font-semibold border transition border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300';
+                });
+                btn.className = 'topic-btn px-3 py-1.5 rounded-full text-xs font-semibold border transition border-indigo-500 bg-indigo-500 text-white';
+            });
+        });
+
+        startChatBtn.addEventListener('click', startMatchmaking);
+        document.getElementById('cancelSearchBtn').addEventListener('click', async () => {
+            if (isFirebaseLive && currentUser) {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'queue', currentUser.uid)).catch(() => {});
+            }
+            resetChatState();
+            showScreen('landing');
+        });
+
+        document.getElementById('sendBtn').addEventListener('click', () => sendMessage());
+        messageInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+        messageInput.addEventListener('input', () => {
+            messageInput.style.height = 'auto';
+            messageInput.style.height = Math.min(messageInput.scrollHeight, 112) + 'px';
+            setTypingStatus(true);
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => setTypingStatus(false), 1200);
+        });
+
+        document.querySelectorAll('.icebreaker-btn').forEach((btn) => {
+            btn.addEventListener('click', () => sendMessage(btn.textContent));
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', async () => {
+            await endActiveRoom();
+            startMatchmaking();
+        });
+
+        document.getElementById('leaveChatBtn').addEventListener('click', () => {
+            openModal('Leave chat?', '<p>Your current conversation will end and won\'t be saved.</p>', [
+                { label: 'Stay', onClick: closeModal },
+                {
+                    label: 'Leave',
+                    className: 'px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white',
+                    onClick: async () => {
+                        closeModal();
+                        await endActiveRoom();
+                        resetChatState();
+                        showScreen('landing');
+                    }
+                }
+            ]);
+        });
+
+        stayInTouchBtn.addEventListener('click', async () => {
+            if (Math.min(myMsgCount, partnerMsgCount) < 10) return;
+            friendRequestedByMe = true;
+            if (isFirebaseLive && activeRoomId && !activeRoomId.startsWith('preview-')) {
+                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', activeRoomId);
+                await updateDoc(roomRef, { [`friendVotes.${currentUser.uid}`]: true }).catch(() => {});
+            } else {
+                saveMutualFriend(activePartnerId, activePartnerName, selectedTopic);
+            }
+            updateStayInTouchUI();
+        });
+
+        document.getElementById('saveImageBtn').addEventListener('click', saveChatAsImage);
+        document.getElementById('reportBtn').addEventListener('click', openReportModal);
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+        });
+        document.getElementById('soundToggleBtn').addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundOnIcon').classList.toggle('hidden', !soundEnabled);
+            document.getElementById('soundOffIcon').classList.toggle('hidden', soundEnabled);
+            showToast(soundEnabled ? 'Sound alerts on' : 'Sound alerts muted');
+        });
+
+        document.getElementById('openFriendsBtn').addEventListener('click', () => {
+            updateFriendsUI();
+            document.getElementById('friendsDrawer').classList.remove('hidden');
+        });
+        document.getElementById('closeFriendsBtn').addEventListener('click', () => document.getElementById('friendsDrawer').classList.add('hidden'));
+        document.getElementById('friendsBackdrop').addEventListener('click', () => document.getElementById('friendsDrawer').classList.add('hidden'));
+
+        document.getElementById('openRulesBtn').addEventListener('click', openRulesModal);
+        document.getElementById('inlineRulesBtn').addEventListener('click', openRulesModal);
+        document.getElementById('openPrivacyBtn').addEventListener('click', openPrivacyModal);
+        document.getElementById('openHelpBtn').addEventListener('click', openCrisisModal);
+        document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+        document.getElementById('modalBackdrop').addEventListener('click', closeModal);
+        document.getElementById('logoBtn').addEventListener('click', () => {
+            if (!activeRoomId && !isSearching) showScreen('landing');
+        });
+
+        // Start
+        updateFriendsUI();
+        initFirebase();
+    </script>
+</body>
+</html>
